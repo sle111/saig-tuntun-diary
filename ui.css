@@ -58,3 +58,58 @@ label select{width:100%;display:block;min-height:44px;margin-top:4px;font-size:1
 .beat strong{font-weight:700;color:var(--sea);white-space:nowrap;font-variant-numeric:tabular-nums}
 .talk time{font-size:14px;margin-right:8px}
 @media(max-width:365px){.phone section.story{padding:16px 11px}.beat{grid-template-columns:56px 1fr}.beat time{font-size:15px}.beat>div{padding-left:13px}.beat p{font-size:14px}.journalEntry .portrait{width:38px}.journalEntry>span:nth-child(2){font-size:15px}}
+
+.phone .pets{gap:6px}
+.phone .intro{margin:8px 0}
+.phone .types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.phone .types button{font-size:16px;min-height:42px}
+.phone .types button small{font-weight:400;display:block;line-height:1.45;color:inherit;font-size:12px}
+.phone .personal{margin-top:9px}
+.phone:has(#adopt){padding-top:12px;padding-bottom:12px}
+.phone:has(#adopt) .nickname{margin:9px 0}
+.phone .phrase{margin:9px 0 0}
+.phone #adopt{margin-top:10px}
+.duo,.watch,.chatTop .flex,.memoryRow,.shareBtns,.memoryLink{display:flex;align-items:center}
+.duo .portrait{width:32px;height:32px;background:#fff7e9;border:2px solid var(--paper);border-radius:50%;overflow:hidden}
+.duo .portrait+.portrait{margin-left:-8px}
+.watch{gap:8px;justify-content:flex-start;width:100%;background:var(--pale);border-radius:13px;padding:8px 12px;font-size:14px;margin:10px 0;color:var(--sea)}
+.watch>span:last-child{margin-left:auto}
+.phone .bare.watch{background:var(--pale);padding:7px 12px}
+#showExample{margin:12px 0 0;display:flex;justify-content:center;gap:7px;align-items:center;width:100%}
+.chatTop{border-bottom:1px dashed #d9ccb9;margin:5px 0 14px;padding-bottom:12px;overflow-wrap:anywhere}
+.chatTop strong{font-size:20px}
+.chatTop button{flex-shrink:0}
+.thread{padding-bottom:5px;position:relative;overflow-y:auto;min-height:170px;scrollbar-width:thin;overscroll-behavior:contain}
+.phone:has(.thread){height:100dvh;display:grid;grid-template-rows:auto auto minmax(170px,1fr) auto;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.phone .thread .chatSys{margin:8px auto}
+.phone:has(.thread) .chatTop strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.phone:has(.thread) .chatTop{margin-bottom:5px;padding-bottom:7px}
+.chatDate{text-align:center;color:var(--sub);font-size:12px;letter-spacing:1px}
+.bubbleRow{display:flex;gap:9px;margin:15px 0;align-items:flex-start}
+.bubbleRow .portrait{width:43px;overflow:hidden;border-radius:50%;flex-shrink:0;background:#f8eee3}
+.bubbleRow>div{max-width:77%;min-width:0}
+.bubbleRow small{display:block;font-size:12px;line-height:1.4}
+.bubbleRow p{font-size:15px;line-height:1.68;background:#f5ede3;border-radius:3px 16px 16px 16px;padding:10px 13px;margin:5px 0 0;overflow-wrap:anywhere}
+.mySide{flex-direction:row-reverse}
+.mySide small{text-align:right;color:var(--sea)}
+.mySide p{background:var(--pale);border-radius:16px 3px 16px 16px}
+.chatSys{font-size:12px;color:var(--sub);text-align:center;padding:2px 12px;margin:12px 0}
+@media(prefers-reduced-motion:no-preference){.thread .pop{animation:appear .27s both}}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.phone section.decision{position:relative;margin:4px 0;z-index:3;box-shadow:0 4px 28px #3f261813;border-color:#e3d9cc;padding:12px 15px}
+.decision b{color:var(--sea)}
+.phone .decision .actions{margin:8px 0 0}
+.memoryLink{width:100%;padding:11px 14px;margin:8px 0;justify-content:space-between;background:var(--pale);border:0;color:var(--sea)}
+.memoryRow{gap:12px;margin:0 0 12px}
+.memoryRow label,.memoryIdea>div,.shareBtns>*{flex:1;min-width:0}
+.memoryIdea small{display:block}
+.memoryIdea{background:#fff;padding:12px;border-radius:14px;margin-bottom:10px}
+.shareBtns{gap:10px;margin-top:13px}
+.shareBtns button{font-size:15px;min-height:46px}
+#app .shareBtns .hot{margin:0}
+.phone .miniDone{display:flex;justify-content:space-between;color:var(--sea);background:var(--pale);padding:11px 13px;border-radius:13px;margin:12px 0;width:100%}
+#app .dayHeading{font-size:17px;margin:18px 0 8px}
+#app .doneGroup summary{font-weight:600;cursor:pointer;color:var(--sea);margin:20px 0 12px}
+#app .doneGroup{border-top:1px dashed #dbd1c2;margin-top:18px}
+.phone .ticket.done{opacity:.95}
+@media(max-height:780px){.phone:has(#adopt) .pets{max-width:290px;margin:0 auto}.phone:has(#adopt) .intro h1{font-size:21px}.phone:has(#adopt) .traitTitle{margin:5px 0}}

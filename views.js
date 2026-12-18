@@ -27,6 +27,62 @@ function homeNotice(){
  return `<button class=ping data-go=inbox>${n} 条提议等你确认　›</button>`
 }
 
+
+let chatBack='home',chatRev=0,modelReady=false
+const chatButton=r=>`<button class="bare watch" data-chat="${r.id}"><span class=duo>${portrait(r.pets[r.me])}${portrait(buddy(r))}</span>看它们怎么商量 <span>›</span></button>`
+function conversation(){
+ const r=current,owner=r.pets[r.me],other=buddy(r),waiting=r.state==='wait',canVote=waiting&&!r.votes[r.me],valid=r.state==='yes'&&r.when>now()
+ let previousDay='',n=0
+ const lines=r.log.map((l,k)=>{
+  const my=l.by===r.me,actor=r.pets[l.by]
+  const date=day(l.at)!==previousDay?`<div class=chatDate>${day(l.at)}</div>`:''
+  previousDay=day(l.at)
+  const fx=k>=chatRev?` style="animation-delay:${Math.min(n++,8)*(r.sample?1.05:.62)}s"`:''
+  if(l.by<0)return date+`<p class="chatSys${fx?' pop':''}"${fx}>${hm(l.at)}　${esc(l.text)}</p>`
+  return date+`<div class="bubbleRow${my?' mySide':''}${fx?' pop':''}"${fx}>${portrait(actor)}<div><small>${esc(actor.n)} · ${types[actor.i]}　${hm(l.at)}</small><p>${esc(l.text)}</p></div></div>`
+ }).join('')
+ chatRev=r.log.length
+ const clash=canVote&&items.some(x=>x.state==='yes'&&r.when<x.when+x.len*60000&&r.when+r.len*60000>x.when)
+ const changed=r.prior&&(r.prior.when!==r.when||r.prior.where!==r.where||r.prior.len!==r.len)
+ return bar(r.sample?'协商回放 · 样例':r.mode==='virtual'?'双豚协商 · 模拟':'双豚协商',chatBack)+
+ `<header class=chatTop><div class=flex><strong>${esc(r.task)}</strong><button class=bare id=replay>重播 ↻</button></div><small>${esc(owner.n)} 和 ${esc(other.n)}　·　${badgeOf(r)}</small></header>
+ <div class=thread aria-live=polite>${lines}</div>
+ <section class=decision><div class=flex><b>${time(r.when)}　${r.len} 分钟</b><small>${badgeOf(r)}</small></div><div>${esc(r.where)}</div>
+ ${waiting&&changed?`<small>原安排　${time(r.prior.when)} · ${esc(r.prior.where)} · ${r.prior.len} 分钟</small>`:''}
+ ${waiting?`<div class=limit data-until="${r.until}"></div>`:''}
+ ${clash?'<small>已有日程冲突，请改约</small>':''}
+ <div class="row actions">
+ ${waiting?action(r,'decline',canVote?'拒绝':'撤回'):''}
+ ${waiting||valid?action(r,'change','改约'):''}
+ ${canVote&&!clash?action(r,'confirm',changed?'接受改约':'确认安排',true):''}
+ ${r.state==='done'?'<button class="hot full" id=readEntry>读这篇日记 ↗</button>':r.state==='yes'?'<button class=hot data-go=agenda>查看日程 ↗</button>':''}
+ </div></section>`
+}
+function memorySuggestions(){
+ const reference=items.filter(r=>r.state==='done'&&!r.sample&&r.created>(box.sinceMemory||0))
+ const dims=[['at',r=>hm(r.when)],['where',r=>r.where],['buddy',r=>buddy(r)?.n]]
+ const out=[]
+ for(const [key,read] of dims){
+  const counts=new Map()
+  for(const r of reference){
+   const v=read(r)
+   if(!v||v==='线上')continue
+   counts.set(v,(counts.get(v)||0)+1)
+  }
+  const top=[...counts].sort((a,b)=>b[1]-a[1])[0]
+  if(top&&top[1]>=2&&box.prefs[key]!==top[0]&&!box.forgotten?.includes(key+':'+top[0]))out.push({key,value:top[0],n:top[1]})
+ }
+ return out
+}
+const memoryKeys={at:'偏好时间',where:'常用地点',buddy:'常约伙伴',wish:'协商偏好'}
+function memories(){
+ const choices=memorySuggestions()
+ const fields=Object.entries(memoryKeys).map(([k,label])=>`<div class=memoryRow>${input('mem-'+k,label,box.prefs[k]||'',k==='at'?'time':'text',k==='at'?'':`maxlength="${k==='where'?36:k==='buddy'?8:80}" placeholder="未设定"`)}<button class=bare data-forget="${k}">忘记</button></div>`).join('')
+ return bar('小豚记忆','mine')+`<div class=authorLine>${portrait(pet)}<b>${esc(pet.n)}记得的事</b></div>
+ <section>${fields}<button id=saveMemory class="hot full">保存记忆</button></section>
+ ${choices.length?'<h2>最近常有的习惯</h2>'+choices.map((v,k)=>`<div class="flex memoryIdea"><div><b>${esc(v.value)}</b><small>${memoryKeys[v.key]} · 完成 ${v.n} 次</small></div><button class=bare data-keep="${k}">填入</button><button class=bare data-ignore="${k}">忽略</button></div>`).join(''):''}`
+}
+
 function home(){
  const next=upcoming()[0]
  return head('豚豚日记',`<small id=net></small>`)+
@@ -35,7 +91,7 @@ function home(){
  <div class="flex intro"><h2>想让我做什么？</h2><button class=bare data-go=mine>我的习惯</button></div>
  <div class=write><textarea id=task maxlength=110 rows=2 placeholder="明天下午三点，图书馆自习">${esc(task)}</textarea>
  <div class=flex><button class=bare id=cycle>${modes[chosen]} ⌄</button><button id=ask class=hot>交给${esc(pet.n)} ↗</button></div></div>
- <div id=choices>${choices()}</div>${next?`<h2>下一项日程</h2>${entry(next)}`:''}`
+ <div id=choices>${choices()}</div><button id=showExample class=bare data-chat="-1"><span class=duo>${portrait(pet)}${portrait(buddy(diaryExamples()[0]))}</span>看一次双豚协商　›</button>${next?`<h2>下一项日程</h2>${entry(next)}`:''}`
 }
 function peerOptions(){
  let html=peers.map(p=>option(p.id,`${p.n} · 席位 ${'ABC'[p.seat-1]} · ${types[p.i]}`,p.id===draft.peer)).join('')
@@ -45,8 +101,9 @@ function compose(){
  const d=draft,solo=d.mode==='solo'
  return bar(solo?'我的日程':change?'重新商量':'核对委托',change?backTo:'home')+
  (change?`<h2>${esc(d.task)}</h2>${solo?'':'<p class=context>改约后原安排失效，需重新确认</p>'}`:switches(d.mode)+`<div id=peers>${online&&d.mode==='invite'?peerOptions():''}</div>`)+
- `<section>${change?'':`<label>委托内容<textarea id=subject rows=2 maxlength=110>${esc(d.task)}</textarea></label>`}
- <div class=pair>${input('date','日期',d.date,'date')}${input('at','开始时间',d.at,'time')}</div>
+ `${!change&&modelReady?'<button id=understand class="bare full">仅将本次输入交给模型识别 ↗</button>':''}
+ <section>${change?'':`<label>事项名称<textarea id=subject rows=2 maxlength=110>${esc(d.task)}</textarea></label>`}
+ ${d.problem?'<small class=reason>'+esc(d.problem)+'</small>':''}<div class=pair>${input('date','日期',d.date,'date')}${input('at','开始时间',d.at,'time')}</div>
  ${input('where','地点',d.where,'text','maxlength=36')}
  ${solo?duration(d):`<div class=pair>${duration(d)}${limits(d)}</div>`}
  ${d.mode!=='solo'?check('fixed','固定时间和地点',d.fixed)+input('wish','偏好',d.wish,'text','maxlength=80 placeholder="安静的座位"')+check('share','随邀请发送',d.share):''}
@@ -57,9 +114,10 @@ function dailySetting(){
  <div class="step"><button data-step="-1" aria-label="减少每日邀约上限">−</button><input id="dailyLimit" type="text" inputmode="numeric" autocomplete="off" placeholder="不限" value="${daily.limit??''}"><button data-step="1" aria-label="增加每日邀约上限">＋</button></div></div>`
 }
 function mine(){
- let d=box.prefs,r=learned()
+ let d=box.prefs
  return head('我的小豚')+`<button class=entry data-go=edit>${portrait(pet)}<span>${esc(pet.n)}<small>${types[pet.i]}型 · ${label(pet)}</small></span>性格与外观 ›</button>
- <h2>主人的习惯</h2>${r?`<button class=ping id=learn>常约 ${esc(r.where)} · ${hm(r.when)}　记住 ›</button>`:''}
+ <button class=memoryLink data-go=memories>小豚记忆 <span>${Object.keys(memoryKeys).filter(k=>d[k]).length} 条　›</span></button>
+ <h2>主人的习惯</h2>
  <section><div class=pair>${input('at','偏好时间',d.at,'time')}${duration(d)}</div>
  ${input('where','常用地点',d.where,'text','maxlength=36 placeholder="不指定"')}${input('wish','协商偏好',d.wish,'text','maxlength=80 placeholder="优先室内"')}
  ${check('fixed','默认保持原定时间',d.fixed)}
@@ -100,6 +158,7 @@ function card(r){
  ${wait?`<div class=limit data-until="${r.until}"></div>`:''}
  ${clash?'<p class=context>日程冲突</p>':''}
  ${diff?`<button data-habit="${r.id}" class="bare full">按习惯提议 ${esc(d.at||hm(r.when))} · ${esc(d.where||r.where)} ›</button>`:''}
+ ${buddy(r)&&(wait||yes)?chatButton(r):''}
  <div class="row actions">
  ${wait?action(r,'decline',r.votes[r.me]?'撤回':changed?'不继续':'拒绝'):''}
  ${yes?action(r,'cancel','取消日程'):''}
@@ -114,9 +173,18 @@ function inbox(){
 }
 const upcoming=()=>items.filter(r=>r.state==='yes'&&r.when+r.len*60000>now()).sort((a,b)=>a.when-b.when)
 function agenda(){
- const list=items.filter(r=>r.state==='yes'||r.state==='done').sort((a,b)=>a.when-b.when)
- return head('我的日程',`<button class=bare data-go=home>＋ 新安排</button>`)+(list.length?groups(list, r=>day(r.when),card):empty('暂无日程'))
+ const active=items.filter(r=>r.state==='yes').sort((a,b)=>a.when-b.when)
+ const done=items.filter(r=>r.state==='done').sort((a,b)=>finishedAt(b)-finishedAt(a))
+ const todayItems=active.filter(r=>day(r.when)===today()),later=active.filter(r=>day(r.when)>today()),past=active.filter(r=>day(r.when)<today())
+ const heading=(title,list)=>list.length?`<h2 class=dayHeading>${title}</h2>`+list.map(card).join(''):''
+ const latest=done.find(r=>r.id===justDone)
+ return head('我的日程',`<button class=bare data-go=home>＋ 新安排</button>`)+
+ (latest?`<button class=miniDone data-id="${latest.id}"><span>✓ 已写入日记</span>查看刚写的日记 ↗</button>`:'')+
+ heading('今天',todayItems)+groups(later,r=>day(r.when),card)+heading('待标记',past)+
+ (done.length?`<details class=doneGroup><summary>已完成　${done.length}</summary>${groups(done,finishedDay,entry)}</details>`:'')+
+ (!active.length&&!done.length?empty('暂无日程'):'')
 }
+
 function groups(list,key,fn){return [...new Set(list.map(key))].map(k=>`<h2>${k===today()?'今天 · ':k===tomorrow()?'明天 · ':''}${k}</h2>`+list.filter(x=>key(x)===k).map(x=>fn(x,k)).join('')).join('')}
 function calendar(){
  const date=new Date(month+'-01T12:00'),start=(date.getDay()+6)%7,count=new Date(date.getFullYear(),date.getMonth()+1,0).getDate(),days=new Set(journal().map(finishedDay))
@@ -124,11 +192,13 @@ function calendar(){
  <div class=grid>${[...'一二三四五六日'].map(v=>`<small>${v}</small>`).join('')}${'<i></i>'.repeat(start)}${Array.from({length:count},(_,i)=>{let d=tomorrow(i,date);return `<button class="${d===filterDay?'sel':''} ${days.has(d)?'dot':''} ${d===today()?'today':''}" data-daypick="${d}">${i+1}</button>`}).join('')}</div></section>`
 }
 
-function results(){
- const list=journal().filter(r=>{
- if(onlyStar&&(r.sample||!box.stars[r.id])||tag&&r.kind!==tag||filterDay&&finishedDay(r)!==filterDay)return false
+function matchesDiary(r){
+ if(onlyStar&&(r.sample||!box.stars[r.id])||tag&&r.kind!==tag)return false
  return [finishedDay(r),r.task,r.where,r.sample?'样例':'',types[r.pets[r.me].i],...r.pets.map(o=>o.n),box.notes[r.id],...r.log.map(l=>hm(l.at)+' '+l.text)].join(' ').toLowerCase().includes(needle.toLowerCase())
- })
+}
+function results(){
+ const list=journal().filter(r=>matchesDiary(r)&&(!filterDay||finishedDay(r)===filterDay))
+
  return groups(list,finishedDay,entry)||empty('暂无日记')
 }
 function book(){
@@ -139,7 +209,7 @@ function book(){
 
 function recap(){
  const end=filterDay||today(),start=tomorrow(week?-6:0,new Date(end+'T12:00'))
- const list=journal().filter(r=>finishedDay(r)>=start&&finishedDay(r)<=end)
+ const list=journal().filter(r=>matchesDiary(r)&&finishedDay(r)>=start&&finishedDay(r)<=end)
  const samples=list.filter(r=>r.sample).length
  const count=`完成 ${list.length} 项日程${samples?` <small>· 含 ${samples} 项样例</small>`:''}`
  const rows=week?groups(list,finishedDay,entry):list.map(r=>entry(r,end)).join('')
@@ -166,7 +236,8 @@ function detail(){
  return bar(r.sample?'样例日记':done?'日记详情':'安排详情',backTo)+`<div class="authorLine">${portrait(o)}<b>${esc(o.n)} · ${types[o.i]}</b>${r.sample||!done?'':`<button class=bare id=star>${box.stars[r.id]?'★ 已收藏':'☆ 收藏'}</button>`}</div>
  ${done?journalTitle(r):`<h2>${esc(r.task)}</h2><small>${esc(titleOf(r))} · ${badgeOf(r)}</small>`}
  ${diary}
+ ${buddy(r)?chatButton(r):''}
  <h2>完整记录</h2>`+groups(r.log,l=>day(l.at),l=>l.by<0?`<p class=context>${hm(l.at)}　${esc(l.text)}</p>`:`<div class=talk>${portrait(r.pets[l.by])}<div><small><time>${hm(l.at)}</time>${esc(byName(r,l.by))}</small><p>${esc(l.text)}</p></div></div>`)
 }
-const views={home,edit:adopt,compose,mine,agenda,inbox,book,summary:recap,detail,share:()=>bar('分享日记','detail')+`<div id=paper></div>${check('privacy','隐藏昵称、委托、时间和地点',privacy)}<button id=download class="hot full">分享 / 保存 PNG</button>`}
+const views={home,conversation,memories,edit:adopt,compose,mine,agenda,inbox,book,summary:recap,detail,share:()=>bar('分享日记','detail')+`<div id=paper></div>${check('privacy','隐藏昵称、委托、时间和地点',privacy)}<div class=shareBtns><button id=download>保存 PNG</button><button class=hot id=sendImage>分享图片 ↗</button></div>`}
 

@@ -74,7 +74,7 @@ async function poster(r,privacy=false){
   fit(r.start,64,793,54,startWidth,accent,true)
   fit(shorten(r.where,13)+'  ·  '+r.len+' 分钟',84+startWidth,792,40,920-startWidth,muted)
   rule(65,838,950,accent+'35',3)
-  const rows=r.events
+  const rows=r.summary||r.events
   const h=rows.map((e,i)=>words(e.brief,i===rows.length-1?605:710,i===rows.length-1?40:42).length>1?56:0)
   const total=h.reduce((n,x)=>n+x,0)
   const gap=Math.min(155,(342-total)/(rows.length-1))
