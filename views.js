@@ -134,7 +134,7 @@ function results(){
 function book(){
  month=month||today().slice(0,7)
  return head('豚豚日记')+`<input id=query type=search placeholder="搜索日记" value="${esc(needle)}">`+calendar()+`<div class="row filters">${chip('全部','id=all',!filterDay&&!onlyStar&&!tag)}${chip('★ 收藏','id=stars',onlyStar)}
- <select id=tag>${['',...Object.keys(topics)].map(k=>option(k,k||'分类',k===tag)).join('')}</select><button data-go=summary>回顾 ↗</button></div><div id=results>${results()}</div>`
+ <select id=tag>${['',...Object.keys(topics)].map(k=>option(k,k||'分类',k===tag)).join('')}</select><button data-go=summary>速览 ↗</button></div><div id=results>${results()}</div>`
 }
 
 function recap(){
@@ -143,7 +143,7 @@ function recap(){
  const samples=list.filter(r=>r.sample).length
  const count=`完成 ${list.length} 项日程${samples?` <small>· 含 ${samples} 项样例</small>`:''}`
  const rows=week?groups(list,finishedDay,entry):list.map(r=>entry(r,end)).join('')
- return bar('我的回顾','book')+`<div class=row>${chip('当天','data-week=0',!week)}${chip('近七天','data-week=1',week)}</div><h2>${week?start+' 至 ':''}${end}</h2><section>${count}</section>`+rows
+ return bar('日记速览','book')+`<div class=row>${chip('当天','data-week=0',!week)}${chip('近七天','data-week=1',week)}</div><h2>${week?start+' 至 ':''}${end}</h2><section>${count}</section>`+rows
 }
 
 
