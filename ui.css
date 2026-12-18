@@ -34,3 +34,27 @@ label select{width:100%;display:block;min-height:44px;margin-top:4px;font-size:1
 .personal label:last-child{grid-column:1/-1}
 .personal :is(input,textarea,select){width:100%;display:block;margin:5px 0 0;font-size:15px;padding:8px 10px;line-height:1.45}
 #petLine,#previewLine{overflow-wrap:anywhere}
+
+.journalEntry>span:nth-child(2){min-width:0;overflow-wrap:anywhere;font-size:16px}
+.journalEntry em{position:static;display:inline-block;font-style:normal;font-size:11px;font-weight:500;padding:1px 5px;margin-left:7px;background:var(--pale);color:var(--sea);border-radius:5px;vertical-align:2px}
+.journalEntry time,.beat time,.journalTitle time,.talk time{font-variant-numeric:tabular-nums;color:var(--sea);font-weight:700}
+.journalEntry time{font-size:19px;line-height:1.45;text-align:right}
+.journalEntry time small{font-size:12px}
+.journalTitle{margin:17px 0 0;padding-top:16px;border-top:1px dashed #dbd1c2}
+.journalTitle h2{font-size:24px;line-height:1.35;margin:5px 0 6px;overflow-wrap:anywhere}
+.journalTitle div{display:flex;align-items:baseline;gap:12px;color:var(--sub);font-size:14px;overflow-wrap:anywhere}
+.journalTitle time{font-size:20px;flex-shrink:0}
+.phone section.story{padding:20px 15px 18px;border:1px solid #ece1d1;background:#fffefa;border-radius:18px;margin:15px 0 12px}
+.beat{display:grid;grid-template-columns:65px 1fr;line-height:1.55}
+.beat time{font-size:17px;line-height:25px}
+.beat time small{display:block;font-size:12px;line-height:1.2;margin:0 0 2px}
+.beat>div{min-width:0;position:relative;padding:0 0 21px 18px}
+.beat:not(:last-child)>div:after{content:'';position:absolute;left:0;top:12px;height:100%;width:2px;background:var(--sea);opacity:.19}
+.beat>div:before{content:'';position:absolute;left:-5px;top:7px;width:8px;height:8px;border-radius:50%;background:#fffefa;border:2px solid var(--sea);z-index:1}
+.beat:last-child>div{padding-bottom:0}
+.beat:last-child>div:before{background:var(--sea)}
+.beat b{font-size:16px;line-height:25px;color:var(--sea)}
+.beat p{margin:4px 0 0;line-height:1.74;color:#443c35;font-size:15px}
+.beat strong{font-weight:700;color:var(--sea);white-space:nowrap;font-variant-numeric:tabular-nums}
+.talk time{font-size:14px;margin-right:8px}
+@media(max-width:365px){.phone section.story{padding:16px 11px}.beat{grid-template-columns:56px 1fr}.beat time{font-size:15px}.beat>div{padding-left:13px}.beat p{font-size:14px}.journalEntry .portrait{width:38px}.journalEntry>span:nth-child(2){font-size:15px}}

@@ -159,7 +159,29 @@ function narrative(r){
  const safe=[
   '今天又收下一颗小星星！这件事已经打勾啦。','这件小事已经做完了。我想把它轻轻收好。','事项已完成，记录已归档。','日历瘦了一格，日记厚了一页。','哼，完成的这一页我才不会忘。','今天的事慢慢做完了，可以歇一会儿了。'
  ][i]
- return {o,buddy:other,sample:r.sample,stamp:day(last.at).replaceAll('-','/'),vals:[r.task],decision:true,story,outcome:badgeOf(r),safe,clock:time(last.at)}
+
+ const begin=other?(us?['我跑去约'+b+'啦！','我轻声问了问'+b+'。','已向'+b+'发出邀约。','给'+b+'的日历递了张纸条。','替你问过'+b+'了。','我和'+b+'慢慢聊了聊。']: [b+'来约你啦！',b+'轻声问你有没有空。','收到'+b+'的邀请。',b+'给日历投了封信。',b+'来找你了，我听见啦。',b+'想和你约个时间。']):['拿到新任务啦！','我把这件事轻轻记下了。','已录入个人日程。','日历又领到新任务了！','我才没忘记你的事。','咱们慢慢来，先记下来。']
+ const events=[]
+ function point(at,title,copy,brief){
+  events.push({at,clock:hm(at),date:day(at)===day(last.at)?'':day(at).slice(5).replace('-','/'),title,copy:copy.replace(/^(?:\d\d\/\d\d )?\d\d:\d\d，/,''),brief})
+ }
+ point(r.created,other?(us?'发起邀约':'收到邀约'):'记下日程',story[0],first.wish&&us?'我捎了句话：「'+shorten(first.wish,10)+'」':begin[i])
+ if(changed){
+  const update=adjust||r.log.findLast(l=>l.state==='yes'&&l.by===-1)
+  const difference=[]
+  if(r.original!==r.when)difference.push((day(r.original)===day(r.when)?hm(r.original):initial)+' → '+(day(r.original)===day(r.when)?hm(r.when):final))
+  if(originalPlace!==r.where)difference.push(shorten(originalPlace,7)+' → '+shorten(r.where,7))
+  if(first.len!==r.len)difference.push(first.len+' → '+r.len+' 分钟')
+  point(update?.at??r.created,'调整安排',story[1],(difference.length===1?(r.original!==r.when?'改时间  ':originalPlace!==r.where?'换场地  ':'改时长  '):'')+difference.join('，'))
+ }
+ if(other){
+  const confirmedText=(changed?'':story[1])+story[2].replace(/^(?:\d\d\/\d\d )?\d\d:\d\d[，。]/,'')
+  point(confirmed?.at??r.created,'约定生效',confirmedText,['好耶！咱们就这么定啦！','这下，可以安心等见面了。','双方已确认，日程生效。','日历盖章，约定成立！','约好了，我可记牢了。','好，照这个节奏来。'][i])
+ }else events.at(-1).copy+=story.at(-2)
+ const signature=say(o,['这件事，值得一颗大星星！','今天的这一页，我想好好珍藏。','本次记录已归档。','日历瘦了一格，日记厚了一页。','哼，我就知道你能行。','合上这页，歇一会儿吧。'][i],d,true)
+ point(last.at,'已完成',story.at(-1),signature)
+ return {o,buddy:other,sample:r.sample,stamp:day(last.at).replaceAll('-','/'),vals:[r.task],decision:true,story,outcome:badgeOf(r),safe,clock:time(last.at),events,where:r.where,start:final,len:r.len}
+
 }
 
 // Preview the selected pet's voice without adding events to the user's schedule.

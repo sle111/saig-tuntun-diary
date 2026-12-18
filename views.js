@@ -74,9 +74,11 @@ const journal=()=>[...items.filter(r=>r.state==='done'),...diaryExamples()].sort
 const finishedDay=r=>day(finishedAt(r))
 function entry(r,daykey=''){
  const done=r.state==='done',star=done&&box.stars[r.id]?'★ ':''
- if(r.sample){
- const o=r.pets[r.me]
- return `<button class="entry demoEntry" data-id="${r.id}">${portrait(o)}<span>${esc(r.task)}<small>${hm(finishedAt(r))} 完成 · ${esc(o.n)} · ${types[o.i]}型</small></span><small>样例</small>›</button>`
+
+ if(done){
+  const o=r.pets[r.me]
+  const copy=r.sample?esc(o.n)+' · '+types[o.i]+'型':esc(shorten(r.where,16))
+  return `<button class="entry journalEntry${r.sample?' demoEntry':''}" data-id="${r.id}" data-day="${daykey}">${portrait(o)}<span>${star}${esc(shorten(r.task,28))}${r.sample?'<em>样例</em>':''}<small>${copy}</small></span><time>${hm(finishedAt(r))}<small>${daykey?'':day(finishedAt(r)).slice(5)+' · '}完成</small></time></button>`
  }
  const info=done?`${daykey?hm(finishedAt(r)):time(finishedAt(r))} 完成 · ${esc(r.where)}`:`${time(r.when)} · ${esc(r.where)} · ${badgeOf(r)}`
  return `<button class=entry data-id="${r.id}" data-day="${daykey}">${portrait(r.pets[r.me])}<span>${star}${esc(shorten(r.task,28))}<small>${info}</small></span>›</button>`
@@ -141,15 +143,27 @@ function recap(){
  return bar('我的回顾','book')+`<div class=row>${chip('当天','data-week=0',!week)}${chip('近七天','data-week=1',week)}</div><h2>${week?start+' 至 ':''}${end}</h2><section>完成 ${list.length} 项日程</section>`+list.map(r=>entry(r)).join('')
 }
 
+
+function storyLayout(r){
+ const data=narrative(r)
+ function highlight(text){
+  return text.split(/((?:\d\d\/\d\d )?\d\d:\d\d|\d+ 分钟)/g).map((t,i)=>i%2?`<strong>${esc(t)}</strong>`:esc(t)).join('')
+ }
+ return `<section class=story>${data.events.map(e=>`<div class=beat><time>${e.date?`<small>${e.date}</small>`:''}${e.clock}</time><div><b>${e.title}</b><p>${highlight(e.copy)}</p></div></div>`).join('')}</section>`
+}
+function journalTitle(r){
+ return `<header class=journalTitle><small>${finishedDay(r).replaceAll('-',' / ')}　·　${r.sample?'与'+esc(buddy(r).n)+'商量':esc(titleOf(r))}</small><h2>${esc(r.task)}</h2><div><time>${day(r.when)===finishedDay(r)?hm(r.when):time(r.when)}</time><span>${esc(r.where)} · ${r.len} 分钟</span></div></header>`
+}
+
 function detail(){
  const r=current,o=r.pets[r.me],done=r.state==='done'
- const diary=done?`<section class=story>${narrative(r).story.map(t=>`<p>${esc(t)}</p>`).join('')}</section>
+ const diary=done?`${storyLayout(r)}
  <button class="hot full" data-go=share>生成分享图 ↗</button>
  ${r.sample?'':`<input id=memo maxlength=180 placeholder="写点什么…" value="${esc(box.notes[r.id])}">`}`:''
  return bar(r.sample?'样例日记':done?'日记详情':'安排详情',backTo)+`<div class="authorLine">${portrait(o)}<b>${esc(o.n)} · ${types[o.i]}</b>${r.sample||!done?'':`<button class=bare id=star>${box.stars[r.id]?'★ 已收藏':'☆ 收藏'}</button>`}</div>
- <h2>${esc(r.task)}</h2><small>${r.sample?day(r.created)+' · 与'+esc(buddy(r).n)+'商量':esc(titleOf(r))} · ${badgeOf(r)}</small>
+ ${done?journalTitle(r):`<h2>${esc(r.task)}</h2><small>${esc(titleOf(r))} · ${badgeOf(r)}</small>`}
  ${diary}
- <h2>完整记录</h2>`+groups(r.log,l=>day(l.at),l=>l.by<0?`<p class=context>${hm(l.at)}　${esc(l.text)}</p>`:`<div class=talk>${portrait(r.pets[l.by])}<div><small>${esc(byName(r,l.by))} · ${hm(l.at)}</small><p>${esc(l.text)}</p></div></div>`)
+ <h2>完整记录</h2>`+groups(r.log,l=>day(l.at),l=>l.by<0?`<p class=context>${hm(l.at)}　${esc(l.text)}</p>`:`<div class=talk>${portrait(r.pets[l.by])}<div><small><time>${hm(l.at)}</time>${esc(byName(r,l.by))}</small><p>${esc(l.text)}</p></div></div>`)
 }
 const views={home,edit:adopt,compose,mine,agenda,inbox,book,summary:recap,detail,share:()=>bar('分享日记','detail')+`<div id=paper></div>${check('privacy','隐藏昵称、委托、时间和地点',privacy)}<button id=download class="hot full">分享 / 保存 PNG</button>`}
 
