@@ -139,8 +139,11 @@ function book(){
 
 function recap(){
  const end=filterDay||today(),start=tomorrow(week?-6:0,new Date(end+'T12:00'))
- const list=journal().filter(r=>!r.sample&&finishedDay(r)>=start&&finishedDay(r)<=end)
- return bar('我的回顾','book')+`<div class=row>${chip('当天','data-week=0',!week)}${chip('近七天','data-week=1',week)}</div><h2>${week?start+' 至 ':''}${end}</h2><section>完成 ${list.length} 项日程</section>`+list.map(r=>entry(r)).join('')
+ const list=journal().filter(r=>finishedDay(r)>=start&&finishedDay(r)<=end)
+ const samples=list.filter(r=>r.sample).length
+ const count=`完成 ${list.length} 项日程${samples?` <small>· 含 ${samples} 项样例</small>`:''}`
+ const rows=week?groups(list,finishedDay,entry):list.map(r=>entry(r,end)).join('')
+ return bar('我的回顾','book')+`<div class=row>${chip('当天','data-week=0',!week)}${chip('近七天','data-week=1',week)}</div><h2>${week?start+' 至 ':''}${end}</h2><section>${count}</section>`+rows
 }
 
 

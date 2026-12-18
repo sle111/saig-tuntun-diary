@@ -154,6 +154,7 @@ app.onclick=async e=>{
  busy=true
  try{
  if(page==='edit'){editing.n=$('nickname').value;readPersonal()}
+ if(page==='book'&&a.go==='summary')week=!filterDay
  if(a.go){if(a.go==='share'){if(current?.state!=='done')return;privacy=false}return show(a.go)}
  if(id==='rename')return $('nickname').value=editing.n=randomName(editing.n)
  if(a.skin!==undefined||a.type!==undefined||a.art!==undefined){
